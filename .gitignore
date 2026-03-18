@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Vercel
+.vercel
+
+# OS
+.DS_Store
+
+# Logs
+*.log

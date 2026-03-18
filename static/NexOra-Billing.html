@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexOra — Admin Billing & Feature Control</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root{
+  --bg:#0A0A0F;--mid:#111118;--card:#18181F;--card2:#1C1C25;
+  --blue:#0A84FF;--blue2:#409CFF;--green:#30D158;--amber:#FFD60A;
+  --red:#FF453A;--purple:#BF5AF2;--teal:#2EC4B6;--cyan:#32ADE6;
+  --white:#FFFFFF;--silver:#EBEBF0;--gray:#8E8E93;--dk:#3A3A3C;
+  --r:14px;--r2:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif;
+  background:var(--bg);color:var(--silver);min-height:100vh}
+/* Header */
+.hdr{background:var(--mid);border-bottom:1px solid rgba(255,255,255,.07);
+  padding:16px 32px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:900;color:var(--white);letter-spacing:-1px}
+.logo span{color:var(--blue)}
+.hdr-sub{font-size:11px;color:var(--gray);margin-top:2px;letter-spacing:.5px}
+.tab-bar{display:flex;gap:4px;background:rgba(255,255,255,.05);border-radius:10px;padding:4px}
+.tab{padding:7px 18px;border-radius:7px;font-size:12px;font-weight:600;color:var(--gray);
+  cursor:pointer;transition:all .2s;border:none;background:none}
+.tab.active{background:var(--card2);color:var(--white)}
+/* Body */
+.body{max-width:1100px;margin:0 auto;padding:32px 24px}
+/* Product Tabs */
+.prod-tabs{display:flex;gap:8px;margin-bottom:28px}
+.prod-tab{flex:1;background:var(--card);border:2px solid rgba(255,255,255,.07);
+  border-radius:var(--r);padding:16px 20px;cursor:pointer;transition:all .2s;text-align:center}
+.prod-tab.active{border-color:var(--blue)}
+.prod-tab-name{font-size:16px;font-weight:800;color:var(--white)}
+.prod-tab-sub{font-size:11px;color:var(--gray);margin-top:3px}
+.prod-tab .plan-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;
+  border-radius:20px;margin-top:6px}
+/* Section title */
+.section-title{font-size:13px;font-weight:700;color:var(--white);letter-spacing:.3px;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--blue);flex-shrink:0}
+/* Plans grid */
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.plan-card{background:var(--card);border:2px solid rgba(255,255,255,.07);border-radius:var(--r);
+  padding:20px;position:relative;transition:border-color .2s}
+.plan-card:hover{border-color:rgba(255,255,255,.15)}
+.plan-card.current{border-color:var(--green)}
+.plan-card.recommended{border-color:var(--blue)}
+.plan-rec-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  background:var(--blue);color:var(--white);font-size:9px;font-weight:700;
+  padding:2px 10px;border-radius:20px;letter-spacing:.5px;white-space:nowrap}
+.plan-current-badge{position:absolute;top:-10px;right:16px;
+  background:var(--green);color:#000;font-size:9px;font-weight:700;
+  padding:2px 10px;border-radius:20px;letter-spacing:.5px}
+.plan-name{font-size:16px;font-weight:800;color:var(--white);margin-bottom:4px}
+.plan-price{font-size:28px;font-weight:900;color:var(--white);letter-spacing:-1px}
+.plan-price span{font-size:12px;font-weight:400;color:var(--gray)}
+.plan-limit{font-size:11px;color:var(--gray);margin:6px 0 14px}
+.plan-feature{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--silver);
+  margin-bottom:6px}
+.plan-feature::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.plan-feature.locked{color:var(--dk)}
+.plan-feature.locked::before{content:'✗';color:var(--dk)}
+.btn{padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;
+  border:none;transition:all .2s;width:100%;margin-top:14px}
+.btn-blue{background:var(--blue);color:var(--white)}
+.btn-blue:hover{background:var(--blue2)}
+.btn-outline{background:transparent;color:var(--gray);border:1px solid rgba(255,255,255,.12)}
+.btn-green{background:var(--green);color:#000}
+/* Agent Toggle Grid */
+.agent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:28px}
+.agent-card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:var(--r2);
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.agent-info{flex:1}
+.agent-name{font-size:13px;font-weight:600;color:var(--white)}
+.agent-desc{font-size:11px;color:var(--gray);margin-top:2px}
+.agent-plan{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;
+  margin-top:4px;display:inline-block}
+/* Toggle switch */
+.toggle-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.toggle{position:relative;width:44px;height:24px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.12);border-radius:24px;
+  transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;background:#fff;
+  border-radius:50%;top:3px;left:3px;transition:.3s}
+.toggle input:checked + .toggle-slider{background:var(--green)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(20px)}
+.toggle input:disabled + .toggle-slider{opacity:.3;cursor:not-allowed}
+/* Status bar */
+.status-bar{background:rgba(48,209,88,.06);border:1px solid rgba(48,209,88,.15);
+  border-radius:var(--r2);padding:12px 16px;display:flex;align-items:center;
+  gap:12px;margin-bottom:24px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px rgba(48,209,88,.5);flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.status-text{font-size:13px;font-weight:600;color:var(--green)}
+.status-sub{font-size:11px;color:var(--gray);margin-top:1px}
+.inactive-bar{background:rgba(255,69,58,.06);border:1px solid rgba(255,69,58,.15)}
+.inactive-bar .status-dot{background:var(--red);box-shadow:0 0 8px rgba(255,69,58,.5)}
+.inactive-bar .status-text{color:var(--red)}
+/* Usage meters */
+.usage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.usage-card{background:var(--card);border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r2);padding:14px 16px}
+.usage-label{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.usage-val{font-size:22px;font-weight:800;color:var(--white)}
+.usage-max{font-size:11px;color:var(--gray);margin-top:2px}
+.meter{height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:8px;overflow:hidden}
+.meter-fill{height:100%;border-radius:4px;transition:width .5s}
+/* Invoice table */
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{background:rgba(255,255,255,.04);padding:10px 14px;text-align:left;
+  color:var(--gray);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.table td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--silver)}
+.table tr:hover td{background:rgba(255,255,255,.02)}
+/* Chips */
+.chip{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;
+  border-radius:20px;letter-spacing:.3px}
+.chip-green{background:rgba(48,209,88,.12);color:var(--green);border:1px solid rgba(48,209,88,.2)}
+.chip-amber{background:rgba(255,214,10,.08);color:var(--amber);border:1px solid rgba(255,214,10,.15)}
+.chip-red{background:rgba(255,69,58,.1);color:var(--red);border:1px solid rgba(255,69,58,.18)}
+.chip-blue{background:rgba(10,132,255,.1);color:var(--blue2);border:1px solid rgba(10,132,255,.2)}
+.chip-gray{background:rgba(142,142,147,.1);color:var(--gray);border:1px solid rgba(142,142,147,.2)}
+/* Hidden sections */
+.section{display:none}
+.section.active{display:block}
+.alert{background:rgba(255,214,10,.07);border:1px solid rgba(255,214,10,.2);
+  border-radius:var(--r2);padding:12px 16px;font-size:12px;color:var(--amber);margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="logo">Nex<span>Ora</span> Admin</div>
+    <div class="hdr-sub">Billing, Subscriptions & Agent Control Panel</div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('plans')">📦 Plans</button>
+    <button class="tab" onclick="showTab('agents')">🤖 Agents</button>
+    <button class="tab" onclick="showTab('usage')">📊 Usage</button>
+    <button class="tab" onclick="showTab('invoices')">🧾 Invoices</button>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- Product Selector -->
+  <div class="prod-tabs">
+    <div class="prod-tab active" id="pt-hireorbit" onclick="switchProduct('hireorbit')">
+      <div class="prod-tab-name">🚀 HireOrbit</div>
+      <div class="prod-tab-sub">AI Hiring Platform</div>
+      <div class="plan-badge" style="background:rgba(10,132,255,.15);color:#409CFF" id="pb-hireorbit">Growth</div>
+    </div>
+    <div class="prod-tab" id="pt-campus360" onclick="switchProduct('campus360')">
+      <div class="prod-tab-name">🎓 Campus360</div>
+      <div class="prod-tab-sub">AI College OS</div>
+      <div class="plan-badge" style="background:rgba(46,196,182,.15);color:#2EC4B6" id="pb-campus360">Basic</div>
+    </div>
+    <div class="prod-tab" id="pt-omnidoctor" onclick="switchProduct('omnidoctor')">
+      <div class="prod-tab-name">🏥 OmniDoctor</div>
+      <div class="prod-tab-sub">AI Health OS</div>
+      <div class="plan-badge" style="background:rgba(0,180,160,.15);color:#00B4A0" id="pb-omnidoctor">Inactive</div>
+    </div>
+  </div>
+
+  <!-- PLANS TAB -->
+  <div class="section active" id="tab-plans">
+    <div id="status-bar-container"></div>
+
+    <div class="section-title">Available Plans</div>
+    <div class="plans-grid" id="plans-grid"></div>
+
+    <div class="alert" id="upgrade-alert" style="display:none">
+      ⚡ You're on the Basic plan. Upgrade to Growth or Enterprise to unlock all agents.
+    </div>
+  </div>
+
+  <!-- AGENTS TAB -->
+  <div class="section" id="tab-agents">
+    <div class="section-title">Agent Access Control — Enable/Disable by Plan</div>
+    <div class="alert">
+      🔒 Agents marked <span style="color:var(--amber)">Plan Required</span> are locked based on your current subscription. Upgrade to unlock, or contact admin to manually enable.
+    </div>
+    <div class="agent-grid" id="agent-grid"></div>
+  </div>
+
+  <!-- USAGE TAB -->
+  <div class="section" id="tab-usage">
+    <div class="section-title">This Month's Usage</div>
+    <div class="usage-grid" id="usage-grid"></div>
+    <div class="section-title" style="margin-top:8px">Agent Activity Log</div>
+    <table class="table">
+      <thead><tr><th>Agent</th><th>Calls Today</th><th>Calls This Month</th><th>Avg Latency</th><th>Status</th></tr></thead>
+      <tbody id="agent-log"></tbody>
+    </table>
+  </div>
+
+  <!-- INVOICES TAB -->
+  <div class="section" id="tab-invoices">
+    <div class="section-title">Payment History</div>
+    <table class="table">
+      <thead><tr><th>Date</th><th>Product</th><th>Plan</th><th>Amount</th><th>Payment ID</th><th>Status</th></tr></thead>
+      <tbody id="invoice-table"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let currentProduct = 'hireorbit';
+let subscriptions = {
+  hireorbit: { plan: 'growth', active: true, expires: '2027-03-15', agents_enabled: ['screening','technical','resume','report','session','integrity','pipeline','voice'] },
+  campus360:  { plan: 'basic',  active: true, expires: '2026-09-01', agents_enabled: ['attendance_risk','ai_tutor','exam_evaluation','email_notification'] },
+  omnidoctor: { plan: null, active: false, expires: null, agents_enabled: [] },
+};
+
+const PRODUCT_COLORS = {
+  hireorbit: '#0A84FF', campus360: '#2EC4B6', omnidoctor: '#00B4A0'
+};
+
+const PLANS_DATA = {
+  hireorbit: [
+    { key:'starter',    name:'Starter',    price:4999,  limit:'20 interviews/mo',   recommended:false, agents:['screening','resume','report','session','pipeline'], features:['Screening Agent','Resume Matcher','HR Reports','Candidate Pipeline','Email Invites','5 JD uploads/mo'] },
+    { key:'growth',     name:'Growth',     price:12999, limit:'100 interviews/mo',  recommended:true,  agents:['screening','technical','resume','report','session','integrity','pipeline','voice'], features:['All Starter +','Technical Round (R2)','Voice AI Agent','Integrity Engine','100 interviews/mo','Priority support'] },
+    { key:'enterprise', name:'Enterprise', price:29999, limit:'Unlimited',          recommended:false, agents:['ALL'], features:['All Growth +','Managerial Round (R3)','Behavioural AI','Unlimited interviews','Custom branding','Dedicated CSM','SLA guarantee'] },
+  ],
+  campus360: [
+    { key:'basic',      name:'Basic',      price:2999,  limit:'200 students',       recommended:false, agents:['attendance_risk','ai_tutor','exam_evaluation','email_notification'], features:['Attendance Risk','AI Tutor','Exam Evaluator','Email Alerts','200 students','NAAC basic report'] },
+    { key:'growth',     name:'Growth',     price:8999,  limit:'1,000 students',     recommended:true,  agents:['attendance_risk','ai_tutor','exam_evaluation','email_notification','mock_interview','placement_readiness','academic_performance','university_predictor','naac_report','scholarship_advisor'], features:['All Basic +','Mock Interview','Placement Readiness','Academic Analytics','University Predictor','NAAC SSR Generator','Scholarship Advisor'] },
+    { key:'enterprise', name:'Enterprise', price:19999, limit:'Unlimited students', recommended:false, agents:['ALL_18_AGENTS'], features:['All Growth +','All 18 Agents','Exam Scheduler','Fee Collection','Parent Communication','Alumni Network','Library Agent','Multi-college admin'] },
+  ],
+  omnidoctor: [
+    { key:'clinic',     name:'Clinic',     price:3999,  limit:'500 patients/mo',    recommended:false, agents:['chat','scan_prescription','lab_report','medication_reminder','hospital_discovery'], features:['AI Chat Companion','Rx Scanner','Lab Report Analysis','Medication Reminders','Hospital Finder','5 specialties'] },
+    { key:'hospital',   name:'Hospital',   price:9999,  limit:'5,000 patients/mo',  recommended:true,  agents:['chat','scan_prescription','lab_report','medication_reminder','hospital_discovery','insurance_policy','health_risk','emergency_response','family_health','cost_optimization','followup','chronic_disease'], features:['All Clinic +','Insurance Advisor','Health Risk Engine','Emergency SOS','Family Health Dashboard','Cost Optimizer','Chronic Disease Monitor','Follow-up Automation'] },
+    { key:'enterprise', name:'Enterprise', price:24999, limit:'Unlimited',          recommended:false, agents:['ALL_20_AGENTS'], features:['All Hospital +','All 20 Agents','Mental Health (PHQ-9)','Second Opinion','Telemedicine','Nutrition & Diet','Multi-clinic admin','HIPAA-like audit logs'] },
+  ],
+};
+
+const AGENTS_DATA = {
+  hireorbit: [
+    {key:'screening',    name:'Screening Agent (R1)',    desc:'7 questions, communication + background', plan:'starter'},
+    {key:'resume',       name:'Resume Intelligence',      desc:'Parse resume, JD match, contradiction detect', plan:'starter'},
+    {key:'report',       name:'Report Generator',         desc:'Full HR report + hire/reject email', plan:'starter'},
+    {key:'session',      name:'Session Manager',          desc:'Orchestrator — master coordinator', plan:'starter'},
+    {key:'pipeline',     name:'Pipeline Manager',         desc:'Multi-candidate HR pipeline, ranking', plan:'starter'},
+    {key:'technical',   name:'Technical Agent (R2)',     desc:'10 sector-specific deep questions', plan:'growth'},
+    {key:'integrity',    name:'Integrity Engine',         desc:'Anti-fraud, proxy detection, consistency', plan:'growth'},
+    {key:'voice',        name:'Voice AI Agent',           desc:'Web Speech API, real-time transcription', plan:'growth'},
+    {key:'behavioural',  name:'Behavioural Agent',        desc:'Confidence, stress, honesty tracking', plan:'growth'},
+    {key:'managerial',   name:'Managerial Agent (R3)',    desc:'7 leadership + delivery questions', plan:'enterprise'},
+  ],
+  campus360: [
+    {key:'attendance_risk',       name:'Attendance Risk Agent',    desc:'SAFE/WARNING/CRITICAL/RED_ZONE', plan:'basic'},
+    {key:'ai_tutor',              name:'AI Tutor',                  desc:'3-level subject explanation', plan:'basic'},
+    {key:'exam_evaluation',       name:'Exam Evaluator',            desc:'Score + feedback + hints', plan:'basic'},
+    {key:'email_notification',    name:'Email Notification',        desc:'Auto-draft 5 email types', plan:'basic'},
+    {key:'mock_interview',        name:'Mock Interview Agent',      desc:'TCS/Infosys/Wipro style', plan:'growth'},
+    {key:'placement_readiness',   name:'Placement Readiness',      desc:'0-100 score + company tiers', plan:'growth'},
+    {key:'academic_performance',  name:'Academic Performance',     desc:'SGPA/CGPA/weak subjects', plan:'growth'},
+    {key:'university_predictor',  name:'University Predictor',     desc:'Dream/Target/Safe unis', plan:'growth'},
+    {key:'naac_report',           name:'NAAC Report Agent',        desc:'SSR generation all 7 criteria', plan:'growth'},
+    {key:'scholarship_advisor',   name:'Scholarship Advisor',      desc:'NSP/state/private matching', plan:'growth'},
+    {key:'emotional_support',     name:'Emotional Support',        desc:'Anonymous 24/7 wellbeing', plan:'growth'},
+    {key:'career_path',           name:'Career Path Predictor',    desc:'Personalized roadmap', plan:'growth'},
+    {key:'exam_scheduler',        name:'Exam Scheduler',           desc:'AI-optimized timetable', plan:'enterprise'},
+    {key:'fee_collection',        name:'Fee Collection Agent',     desc:'Dues, alerts, Razorpay reconcile', plan:'enterprise'},
+    {key:'parent_communication',  name:'Parent Communication',     desc:'WhatsApp/SMS reports to parents', plan:'enterprise'},
+    {key:'alumni_connect',        name:'Alumni & Industry Connect', desc:'Network, referrals, mentorship', plan:'enterprise'},
+    {key:'library_agent',         name:'Library Agent',             desc:'Book recommendations, overdue', plan:'enterprise'},
+    {key:'admissions_intel',      name:'Admissions Intelligence',  desc:'Dropout risk, ROI analysis', plan:'enterprise'},
+  ],
+  omnidoctor: [
+    {key:'chat',                name:'Chat Companion',              desc:'24/7 health Q&A, triage', plan:'clinic'},
+    {key:'scan_prescription',   name:'Rx Scanner',                  desc:'OCR + drug info + schedule', plan:'clinic'},
+    {key:'lab_report',          name:'Lab Report Analyzer',         desc:'CBC/lipid/thyroid in plain English', plan:'clinic'},
+    {key:'medication_reminder', name:'Medication Reminder',         desc:'WhatsApp reminders, streak', plan:'clinic'},
+    {key:'hospital_discovery',  name:'Hospital Discovery',          desc:'Nearby hospitals, specialties', plan:'clinic'},
+    {key:'insurance_policy',    name:'Insurance Policy Agent',      desc:'PMJAY/ESI/private coverage', plan:'hospital'},
+    {key:'health_risk',         name:'Health Risk Analysis',        desc:'Risk scoring, early warning', plan:'hospital'},
+    {key:'emergency_response',  name:'Emergency Response',          desc:'SOS, ambulance, ER routing', plan:'hospital'},
+    {key:'family_health',       name:'Family Health Agent',         desc:'Multi-member dashboard', plan:'hospital'},
+    {key:'cost_optimization',   name:'Cost Optimization',           desc:'Generic alternatives, Jan Aushadhi', plan:'hospital'},
+    {key:'followup',            name:'Follow-Up Automation',        desc:'Post-visit reminders', plan:'hospital'},
+    {key:'chronic_disease',     name:'Chronic Disease Monitor',     desc:'Diabetes, BP, HbA1c tracking', plan:'hospital'},
+    {key:'pharmacy',            name:'Pharmacy Availability',       desc:'Nearby pharmacy, stock check', plan:'hospital'},
+    {key:'doctor_productivity', name:'Doctor Productivity',         desc:'SOAP notes, clinical summaries', plan:'hospital'},
+    {key:'bill_analyzer',       name:'Medical Bill Analyzer',       desc:'Overcharge detection', plan:'hospital'},
+    {key:'preventive_health',   name:'Preventive Health',           desc:'Vaccination, screening schedules', plan:'hospital'},
+    {key:'mental_health',       name:'Mental Health Agent',         desc:'PHQ-9 + GAD-7 + crisis resources', plan:'enterprise'},
+    {key:'second_opinion',      name:'Second Opinion',              desc:'Evidence-based diagnosis review', plan:'enterprise'},
+    {key:'telemedicine',        name:'Telemedicine',                desc:'Video consult + e-prescription', plan:'enterprise'},
+    {key:'nutrition_diet',      name:'Nutrition & Diet',            desc:'Indian diet plans + BMI tracker', plan:'enterprise'},
+  ],
+};
+
+const PLAN_COLORS = { starter:'#0A84FF', basic:'#0A84FF', clinic:'#0A84FF', growth:'#30D158', hospital:'#30D158', enterprise:'#BF5AF2' };
+
+// ── Render ─────────────────────────────────────────────────────
+function switchProduct(product) {
+  currentProduct = product;
+  document.querySelectorAll('.prod-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pt-' + product).classList.add('active');
+  renderAll();
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function renderAll() {
+  renderStatusBar();
+  renderPlans();
+  renderAgents();
+  renderUsage();
+  renderInvoices();
+}
+
+function renderStatusBar() {
+  const sub = subscriptions[currentProduct];
+  const container = document.getElementById('status-bar-container');
+  if (sub.active) {
+    container.innerHTML = `<div class="status-bar">
+      <div class="status-dot"></div>
+      <div>
+        <div class="status-text">✅ Active — ${sub.plan.charAt(0).toUpperCase()+sub.plan.slice(1)} Plan</div>
+        <div class="status-sub">Subscription active until ${sub.expires} · ${sub.agents_enabled.length} agents enabled</div>
+      </div>
+    </div>`;
+  } else {
+    container.innerHTML = `<div class="status-bar inactive-bar">
+      <div class="status-dot"></div>
+      <div>
+        <div class="status-text">❌ No Active Subscription</div>
+        <div class="status-sub">Choose a plan below to activate this product</div>
+      </div>
+    </div>`;
+  }
+}
+
+function renderPlans() {
+  const sub = subscriptions[currentProduct];
+  const plans = PLANS_DATA[currentProduct];
+  const color = PRODUCT_COLORS[currentProduct];
+  const grid = document.getElementById('plans-grid');
+  grid.innerHTML = plans.map(plan => {
+    const isCurrent = sub.active && sub.plan === plan.key;
+    const isRec = plan.recommended;
+    const locked = !isCurrent && sub.active;
+    return `<div class="plan-card ${isCurrent?'current':''} ${isRec&&!sub.active?'recommended':''}">
+      ${isRec && !sub.active ? `<div class="plan-rec-badge">RECOMMENDED</div>` : ''}
+      ${isCurrent ? `<div class="plan-current-badge">CURRENT</div>` : ''}
+      <div class="plan-name">${plan.name}</div>
+      <div class="plan-price">₹${plan.price.toLocaleString('en-IN')}<span>/yr</span></div>
+      <div class="plan-limit">${plan.limit}</div>
+      ${plan.features.map((f,i) => `<div class="plan-feature ${i>3 && locked ? 'locked':''}">${f}</div>`).join('')}
+      <button class="btn ${isCurrent?'btn-outline btn-green':'btn-blue'}"
+        onclick="${isCurrent ? '' : `nexoraSubscribe('${currentProduct}','${plan.key}')`}"
+        ${isCurrent ? 'disabled' : ''}>
+        ${isCurrent ? '✓ Current Plan' : locked ? '⬆ Upgrade' : 'Subscribe Now'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function renderAgents() {
+  const sub = subscriptions[currentProduct];
+  const agents = AGENTS_DATA[currentProduct];
+  const grid = document.getElementById('agent-grid');
+  grid.innerHTML = agents.map(agent => {
+    const hasAccess = sub.active && (sub.agents_enabled.includes(agent.key) || sub.agents_enabled.includes('ALL') || sub.agents_enabled.includes('ALL_18_AGENTS') || sub.agents_enabled.includes('ALL_20_AGENTS'));
+    const planColor = PLAN_COLORS[agent.plan] || '#8E8E93';
+    return `<div class="agent-card">
+      <div class="agent-info">
+        <div class="agent-name">${agent.name}</div>
+        <div class="agent-desc">${agent.desc}</div>
+        <div class="agent-plan" style="background:${planColor}22;color:${planColor};border:1px solid ${planColor}33">${agent.plan.charAt(0).toUpperCase()+agent.plan.slice(1)} Plan</div>
+      </div>
+      <div class="toggle-wrap">
+        <label class="toggle">
+          <input type="checkbox" ${hasAccess?'checked':''} ${!hasAccess && !sub.active ? 'disabled' : ''}
+            onchange="toggleAgent('${currentProduct}','${agent.key}',this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderUsage() {
+  const usages = {
+    hireorbit: [{label:'Interviews This Month',val:67,max:100,unit:'interviews'},{label:'API Calls Today',val:234,max:500,unit:'calls'},{label:'Reports Generated',val:42,max:100,unit:'reports'}],
+    campus360:  [{label:'Students Active',val:180,max:200,unit:'students'},{label:'AI Tutor Sessions',val:89,max:500,unit:'sessions'},{label:'Emails Sent',val:23,max:100,unit:'emails'}],
+    omnidoctor: [{label:'Patient Sessions',val:0,max:500,unit:'sessions'},{label:'Prescriptions Scanned',val:0,max:200,unit:'scans'},{label:'Reports Generated',val:0,max:100,unit:'reports'}],
+  };
+  const items = usages[currentProduct];
+  document.getElementById('usage-grid').innerHTML = items.map(u => {
+    const pct = Math.round(u.val/u.max*100);
+    const color = pct>80?'#FF453A':pct>60?'#FFD60A':'#30D158';
+    return `<div class="usage-card">
+      <div class="usage-label">${u.label}</div>
+      <div class="usage-val">${u.val.toLocaleString()}</div>
+      <div class="usage-max">of ${u.max.toLocaleString()} ${u.unit} · ${pct}%</div>
+      <div class="meter"><div class="meter-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }).join('');
+
+  const agentLogs = AGENTS_DATA[currentProduct].slice(0,6).map(a => ({
+    name: a.name, today: Math.floor(Math.random()*50), month: Math.floor(Math.random()*500), latency: Math.floor(Math.random()*800+200)+'ms',
+    status: subscriptions[currentProduct].agents_enabled.includes(a.key) ? 'Active' : 'Locked'
+  }));
+  document.getElementById('agent-log').innerHTML = agentLogs.map(a =>
+    `<tr><td>${a.name}</td><td>${a.today}</td><td>${a.month}</td><td>${a.latency}</td>
+    <td><span class="chip ${a.status==='Active'?'chip-green':'chip-gray'}">${a.status}</span></td></tr>`
+  ).join('');
+}
+
+function renderInvoices() {
+  const invoices = [
+    {date:'15 Mar 2026', product:'HireOrbit', plan:'Growth', amount:'₹12,999', id:'pay_QR7xK3mN2pL', status:'Paid'},
+    {date:'01 Sep 2025', product:'Campus360', plan:'Basic',  amount:'₹2,999',  id:'pay_MK4tR9nX1qP', status:'Paid'},
+    {date:'15 Mar 2025', product:'HireOrbit', plan:'Growth', amount:'₹12,999', id:'pay_JH2wB5vC8dM', status:'Paid'},
+  ];
+  document.getElementById('invoice-table').innerHTML = invoices.map(inv =>
+    `<tr><td>${inv.date}</td><td>${inv.product}</td><td>${inv.plan}</td>
+    <td style="font-weight:700;color:var(--white)">${inv.amount}</td>
+    <td style="font-family:monospace;font-size:11px;color:var(--gray)">${inv.id}</td>
+    <td><span class="chip chip-green">${inv.status}</span></td></tr>`
+  ).join('');
+}
+
+// ── Actions ────────────────────────────────────────────────────
+function toggleAgent(product, agentKey, enabled) {
+  const sub = subscriptions[product];
+  if (!sub.active) { alert('Subscribe first to manage agents.'); renderAgents(); return; }
+  if (enabled) {
+    if (!sub.agents_enabled.includes(agentKey)) sub.agents_enabled.push(agentKey);
+  } else {
+    sub.agents_enabled = sub.agents_enabled.filter(a => a !== agentKey);
+  }
+  // In production: POST /api/payments/admin/toggle-agent?org_id=...&agent_name=...&enabled=...
+  showToast(`Agent ${enabled ? 'enabled' : 'disabled'}: ${agentKey}`);
+}
+
+async function nexoraSubscribe(product, plan) {
+  const orgId = prompt(`Enter your ${product} Organization ID (or press OK for demo):`) || 'demo_org_001';
+  // In production: calls POST /api/payments/create-order
+  // For demo: simulate activation
+  subscriptions[product] = {
+    plan: plan, active: true,
+    expires: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+    agents_enabled: PLANS_DATA[product].find(p=>p.key===plan)?.agents || [],
+  };
+  document.getElementById('pb-'+product).textContent = plan.charAt(0).toUpperCase()+plan.slice(1);
+  renderAll();
+  showToast(`✅ ${product} ${plan} activated! (Demo mode)`);
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#18181F;border:1px solid rgba(255,255,255,.12);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;animation:fadeIn .2s';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── Init ───────────────────────────────────────────────────────
+renderAll();
+</script>
+</body></html>

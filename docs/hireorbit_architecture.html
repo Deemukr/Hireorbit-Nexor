@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HireOrbit — Architecture</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1b2a;font-family:'Segoe UI',Arial,sans-serif;color:#dde9ff;min-height:100vh;padding:24px}
+h1{text-align:center;font-size:28px;font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:4px}
+.sub{text-align:center;color:#38bdf8;font-size:13px;margin-bottom:32px;letter-spacing:1px;text-transform:uppercase}
+.arch{display:flex;flex-direction:column;gap:4px;max-width:1100px;margin:0 auto}
+.layer{border-radius:14px;padding:18px 24px;border:1px solid rgba(255,255,255,0.08)}
+.layer-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.layer-title::before{content:'';width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.boxes{display:flex;flex-wrap:wrap;gap:10px}
+.box{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:3px;min-width:140px;flex:1}
+.box-tag{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:0.7}
+.arrow-down{text-align:center;color:#38bdf8;font-size:22px;line-height:1;margin:2px 0}
+/* Layer colors */
+.l1{background:rgba(56,189,248,0.08);border-color:rgba(56,189,248,0.25)}.l1 .layer-title{color:#38bdf8}.l1 .layer-title::before{background:#38bdf8}
+.l2{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.25)}.l2 .layer-title{color:#34d399}.l2 .layer-title::before{background:#34d399}
+.l3{background:rgba(167,139,250,0.08);border-color:rgba(167,139,250,0.25)}.l3 .layer-title{color:#a78bfa}.l3 .layer-title::before{background:#a78bfa}
+.l4{background:rgba(251,191,36,0.08);border-color:rgba(251,191,36,0.25)}.l4 .layer-title{color:#fbbf24}.l4 .layer-title::before{background:#fbbf24}
+.l5{background:rgba(248,113,113,0.08);border-color:rgba(248,113,113,0.25)}.l5 .layer-title{color:#f87171}.l5 .layer-title::before{background:#f87171}
+.legend{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#aaa}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,0.2);color:#38bdf8;letter-spacing:0.5px;text-transform:uppercase;margin-top:2px}
+.badge.new{background:rgba(52,211,153,0.2);color:#34d399}
+.badge.ai{background:rgba(167,139,250,0.2);color:#a78bfa}
+</style></head><body>
+<h1>🚀 HireOrbit — System Architecture</h1>
+<div class="sub">NexOra AI Products · 12-Agent Autonomous Hiring Platform · Azure Cloud</div>
+<div class="arch">
+
+<div class="layer l1">
+  <div class="layer-title">🌐 Layer 1 — Edge & Gateway</div>
+  <div class="boxes">
+    <div class="box"><div class="box-tag">CDN</div>Azure Front Door<div class="badge">Global</div></div>
+    <div class="box"><div class="box-tag">API Gateway</div>Azure API Management<div class="badge">Rate Limit</div></div>
+    <div class="box"><div class="box-tag">Auth</div>JWT + Azure AD B2C<div class="badge">RBAC</div></div>
+    <div class="box"><div class="box-tag">Security</div>WAF + DDoS Protection<div class="badge">Always On</div></div>
+    <div class="box"><div class="box-tag">Load Balancer</div>Azure Load Balancer<div class="badge">HA</div></div>
+  </div>
+</div>
+<div class="arrow-down">↓</div>
+
+<div class="layer l2">
+  <div class="layer-title">⚙️ Layer 2 — Application Services</div>
+  <div class="boxes">
+    <div class="box"><div class="box-tag">Backend API</div>FastAPI + Uvicorn<div class="badge">Async</div></div>
+    <div class="box"><div class="box-tag">Orchestrator</div>Agent 1 — Core Brain<div class="badge">Central</div></div>
+    <div class="box"><div class="box-tag">WebSocket</div>Real-time Voice/Video<div class="badge">Live</div></div>
+    <div class="box"><div class="box-tag">Job Queue</div>Celery + Redis<div class="badge">Async</div></div>
+    <div class="box"><div class="box-tag">Multi-Round</div>L1→L2→L3 Pipeline<div class="badge new">New</div></div>
+    <div class="box"><div class="box-tag">Anti-Cheat</div>Integrity Monitor<div class="badge new">New</div></div>
+  </div>
+</div>
+<div class="arrow-down">↓</div>
+
+<div class="layer l3">
+  <div class="layer-title">🤖 Layer 3 — AI Agent Layer (12 Agents)</div>
+  <div class="boxes">
+    <div class="box"><div class="box-tag">Agent 2</div>Resume Intelligence<div class="badge ai">NLP</div></div>
+    <div class="box"><div class="box-tag">Agent 3</div>Adaptive Questions<div class="badge ai">LLM</div></div>
+    <div class="box"><div class="box-tag">Agent 4</div>Behavioral Analysis<div class="badge ai">ML</div></div>
+    <div class="box"><div class="box-tag">Agent 5</div>Mood Detection<div class="badge ai">Emotion</div></div>
+    <div class="box"><div class="box-tag">Agent 6</div>Voice AI (Whisper)<div class="badge ai">STT</div></div>
+    <div class="box"><div class="box-tag">Agent 7</div>Video AI (MediaPipe)<div class="badge ai">CV</div></div>
+    <div class="box"><div class="box-tag">Agent 8</div>RAG Knowledge Base<div class="badge ai">Vector</div></div>
+    <div class="box"><div class="box-tag">Agent 9</div>Scoring Engine<div class="badge ai">6-Dim</div></div>
+    <div class="box"><div class="box-tag">Agent 10</div>Decision Agent<div class="badge ai">Final</div></div>
+  </div>
+</div>
+<div class="arrow-down">↓</div>
+
+<div class="layer l4">
+  <div class="layer-title">💾 Layer 4 — Data & Intelligence</div>
+  <div class="boxes">
+    <div class="box"><div class="box-tag">Primary DB</div>PostgreSQL (Azure)<div class="badge">ACID</div></div>
+    <div class="box"><div class="box-tag">Vector DB</div>Pinecone / Weaviate<div class="badge">RAG</div></div>
+    <div class="box"><div class="box-tag">Cache</div>Redis (Azure Cache)<div class="badge">Fast</div></div>
+    <div class="box"><div class="box-tag">Object Store</div>Azure Blob Storage<div class="badge">PDF/Video</div></div>
+    <div class="box"><div class="box-tag">LLM</div>Azure OpenAI GPT-4o<div class="badge">AI Core</div></div>
+    <div class="box"><div class="box-tag">STT</div>OpenAI Whisper API<div class="badge">Voice</div></div>
+  </div>
+</div>
+<div class="arrow-down">↓</div>
+
+<div class="layer l5">
+  <div class="layer-title">☁️ Layer 5 — Infrastructure & DevOps</div>
+  <div class="boxes">
+    <div class="box"><div class="box-tag">Container</div>Docker + Azure ACR<div class="badge">Image</div></div>
+    <div class="box"><div class="box-tag">CI/CD</div>GitHub Actions<div class="badge">Auto Deploy</div></div>
+    <div class="box"><div class="box-tag">Monitor</div>Azure Monitor + AppInsights<div class="badge">Alerts</div></div>
+    <div class="box"><div class="box-tag">Media</div>WebRTC + LiveKit<div class="badge">Video</div></div>
+    <div class="box"><div class="box-tag">Scale</div>Azure App Service (B2+)<div class="badge">Auto Scale</div></div>
+  </div>
+</div>
+
+</div>
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#38bdf8"></div>Edge Layer</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#34d399"></div>Application Layer</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#a78bfa"></div>AI Agent Layer</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#fbbf24"></div>Data Layer</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#f87171"></div>Infrastructure</div>
+</div>
+<p style="text-align:center;color:#444;font-size:11px;margin-top:16px">HireOrbit v2.0 · NexOra AI Products · Built by Kranthi Kumar</p>
+</body></html>

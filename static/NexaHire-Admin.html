@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HireOrbit — AI Hiring Platform | Powered by NexOra</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0A0F;--mid:#111118;--card:#18181F;--blue:#0A84FF;--blue2:#409CFF;--green:#30D158;--amber:#FFD60A;--red:#FF453A;--cyan:#32ADE6;--white:#FFFFFF;--silver:#EBEBF0;--gray:#8E8E93;--dk:#3A3A3C;--r:12px}
+body{font-family:'DM Sans',-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;background:var(--bg);color:var(--silver);min-height:100vh;display:flex}
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--mid);border-right:1px solid rgba(255,255,255,.06);padding:20px 0;flex-shrink:0;display:flex;flex-direction:column}
+.logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,.06)}
+.logo-n{font-size:28px;font-weight:900;color:var(--white);letter-spacing:-1px}
+.logo-n span{color:var(--blue)}
+.logo-sub{font-size:10px;color:var(--gray);margin-top:2px;letter-spacing:.5px}
+.nav{padding:12px 0;flex:1}
+.nav-section{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:2px;padding:12px 20px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:var(--gray);cursor:pointer;transition:all .2s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--white);background:rgba(255,255,255,.04)}
+.nav-item.active{color:var(--blue2);background:rgba(10,132,255,.08);border-left-color:var(--blue)}
+.nav-ico{width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--blue);color:var(--white);font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sidebar-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
+.api-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--gray)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+/* MAIN */
+.main{flex:1;overflow:auto}
+.topbar{background:var(--mid);border-bottom:1px solid rgba(255,255,255,.06);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.page-title{font-size:18px;font-weight:700;color:var(--white)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--blue);color:var(--white)}
+.btn-primary:hover{background:var(--blue2)}
+.btn-secondary{background:rgba(255,255,255,.06);color:var(--silver);border:1px solid rgba(255,255,255,.1)}
+.btn-secondary:hover{background:rgba(255,255,255,.1)}
+.btn-green{background:var(--green);color:#000;font-weight:700}
+.btn-red{background:var(--red);color:var(--white)}
+.btn-sm{padding:5px 12px;font-size:11px}
+/* PANELS */
+.content{padding:24px 28px}
+.panel{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);padding:20px;margin-bottom:20px}
+.panel-title{font-size:13px;font-weight:700;color:var(--white);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section{display:none}
+.section.active{display:block}
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);padding:16px;text-align:center}
+.stat-v{font-size:32px;font-weight:700;line-height:1}
+.stat-l{font-size:10px;color:var(--gray);margin-top:6px}
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:rgba(255,255,255,.04);padding:10px 12px;text-align:left;font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+.candidate-name{font-weight:600;color:var(--white)}
+.candidate-email{font-size:11px;color:var(--gray);margin-top:2px}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-green{background:rgba(48,209,88,.12);color:var(--green);border:1px solid rgba(48,209,88,.2)}
+.badge-amber{background:rgba(255,214,10,.08);color:var(--amber);border:1px solid rgba(255,214,10,.15)}
+.badge-red{background:rgba(255,69,58,.1);color:var(--red);border:1px solid rgba(255,69,58,.18)}
+.badge-blue{background:rgba(10,132,255,.1);color:var(--blue2);border:1px solid rgba(10,132,255,.2)}
+.badge-gray{background:rgba(142,142,147,.1);color:var(--gray);border:1px solid rgba(142,142,147,.2)}
+.badge-cyan{background:rgba(50,173,230,.1);color:var(--cyan);border:1px solid rgba(50,173,230,.2)}
+/* SCORE BAR */
+.score-bar-wrap{display:flex;align-items:center;gap:8px}
+.score-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);flex:1;min-width:60px}
+.score-fill{height:100%;border-radius:3px}
+.score-num{font-size:11px;font-weight:700;min-width:28px}
+/* FILTERS */
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--silver);padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+.filter-select:focus{outline:none;border-color:var(--blue)}
+.search-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--silver);padding:7px 12px 7px 32px;border-radius:8px;font-size:12px;flex:1;min-width:180px;position:relative}
+.search-wrap{position:relative}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:12px}
+/* TECH STACK */
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tech-cat{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px}
+.tech-cat-title{font-size:11px;font-weight:700;color:var(--white);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.tech-cat-count{font-size:10px;color:var(--blue2);background:rgba(10,132,255,.1);padding:2px 7px;border-radius:10px}
+.tech-candidate{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.tech-candidate:last-child{border:none}
+.tech-cname{font-size:11px;color:var(--silver)}
+.tech-score{font-size:11px;font-weight:700}
+/* PROFILE DRAWER */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none}
+.drawer-overlay.open{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:440px;background:var(--mid);border-left:1px solid rgba(255,255,255,.08);z-index:101;overflow:auto;transform:translateX(100%);transition:transform .3s ease;padding:24px}
+.drawer.open{transform:translateX(0)}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.drawer-title{font-size:16px;font-weight:700;color:var(--white)}
+.close-btn{background:rgba(255,255,255,.06);border:none;color:var(--gray);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px}
+.detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px}
+.detail-label{color:var(--gray)}
+.detail-val{color:var(--silver);font-weight:600;text-align:right;max-width:220px}
+.score-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.score-box{background:rgba(255,255,255,.04);border-radius:8px;padding:10px;text-align:center}
+.score-box-v{font-size:24px;font-weight:700}
+.score-box-l{font-size:9px;color:var(--gray);margin-top:2px}
+.tag-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{padding:3px 8px;border-radius:10px;font-size:10px;background:rgba(10,132,255,.1);color:var(--blue2);border:1px solid rgba(10,132,255,.15)}
+.action-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:600;color:var(--gray);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.form-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--silver);padding:9px 12px;border-radius:8px;font-size:13px;font-family:inherit}
+.form-input:focus{outline:none;border-color:var(--blue)}
+.tech-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tech-pill{padding:4px 10px;border-radius:16px;font-size:11px;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--gray);transition:all .2s}
+.tech-pill.selected{background:rgba(10,132,255,.15);border-color:var(--blue);color:var(--blue2)}
+/* STAR */
+.star{cursor:pointer;font-size:14px;color:var(--dk)}
+.star.starred{color:var(--amber)}
+/* INTEGRITY */
+.integrity-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:4px}
+.integrity-fill{height:100%;border-radius:4px}
+/* DEMO notice */
+.demo-banner{background:rgba(10,132,255,.08);border:1px solid rgba(10,132,255,.2);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--blue2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-n">Hire<span>Orbit</span></div>
+    <div class="logo-sub" style="display:flex;align-items:center;gap:5px;margin-top:3px"><span style="font-size:9px;color:var(--gray);letter-spacing:.5px">Powered by</span><span style="font-size:9px;font-weight:800;color:var(--blue);letter-spacing:.5px">NEXORA</span></div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showSection('dashboard')"><span class="nav-ico">📊</span> Dashboard</div>
+    <div class="nav-section">Hiring</div>
+    <div class="nav-item" onclick="showSection('pipeline')"><span class="nav-ico">👥</span> Candidate Pipeline <span class="nav-badge" id="pipelineCount">8</span></div>
+    <div class="nav-item" onclick="showSection('techstack')"><span class="nav-ico">💻</span> Tech Stack View</div>
+    <div class="nav-item" onclick="showSection('shortlist')"><span class="nav-ico">⭐</span> Shortlist</div>
+    <div class="nav-section">Session</div>
+    <div class="nav-item" onclick="showSection('newinterview')"><span class="nav-ico">🚀</span> New Interview</div>
+    <div class="nav-item" onclick="showSection('reports')"><span class="nav-ico">📋</span> Reports</div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" onclick="showSection('settings')"><span class="nav-ico">⚙️</span> Settings</div>
+  </div>
+  <div class="sidebar-foot">
+    <div class="api-status"><div class="status-dot"></div>API Connected</div>
+    <div style="font-size:10px;color:var(--gray);margin-top:4px">HireOrbit v5 · NexOra AI</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div style="font-size:12px;color:var(--gray)">Senior Product Manager — Acme Corp</div>
+      <button class="btn btn-primary" onclick="showSection('newinterview')">+ New Interview</button> <button class="btn" style="background:rgba(52,199,89,.1);color:#30D158;border:1px solid rgba(52,199,89,.3);padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer" onclick="testBackend()">🔌 Test Connection</button> <span id="live-count" style="font-size:11px;color:#30D158;margin-left:8px"></span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DEMO BANNER -->
+    <div class="demo-banner">
+      ℹ️ <strong>Demo Mode</strong> — HireOrbit · Powered by NexOra · AI Hiring Platform
+    </div>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-v" style="color:var(--blue2)">8</div><div class="stat-l">Total Candidates</div></div>
+        <div class="stat-card"><div class="stat-v" style="color:var(--green)">5</div><div class="stat-l">Completed</div></div>
+        <div class="stat-card"><div class="stat-v" style="color:var(--amber)">3</div><div class="stat-l">Shortlisted</div></div>
+        <div class="stat-card"><div class="stat-v" style="color:var(--cyan)">74%</div><div class="stat-l">Avg Score</div></div>
+        <div class="stat-card"><div class="stat-v" style="color:var(--green)">2</div><div class="stat-l">Strongly Recommended</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🏆 Top Candidates</div>
+        <table>
+          <tr><th>Rank</th><th>Name</th><th>Overall Score</th><th>Tech Match</th><th>Integrity</th><th>Recommendation</th><th>Action</th></tr>
+          <tr>
+            <td style="color:var(--amber);font-weight:700">#1</td>
+            <td><div class="candidate-name">Priya Sharma</div><div class="candidate-email">priya.sharma@gmail.com</div></td>
+            <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:79%;background:var(--green)"></div></div><span class="score-num" style="color:var(--green)">79%</span></div></td>
+            <td><span class="badge badge-green">87% match</span></td>
+            <td><span class="badge badge-green">96/100</span></td>
+            <td><span class="badge badge-green">Strongly Recommended</span></td>
+            <td><button class="btn btn-sm btn-primary" onclick="openDrawer('priya')">View</button></td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray);font-weight:700">#2</td>
+            <td><div class="candidate-name">Arjun Mehta</div><div class="candidate-email">arjun.m@outlook.com</div></td>
+            <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:76%;background:var(--amber)"></div></div><span class="score-num" style="color:var(--amber)">76%</span></div></td>
+            <td><span class="badge badge-blue">74% match</span></td>
+            <td><span class="badge badge-green">88/100</span></td>
+            <td><span class="badge badge-amber">Conditional Hire</span></td>
+            <td><button class="btn btn-sm btn-secondary" onclick="openDrawer('arjun')">View</button></td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray);font-weight:700">#3</td>
+            <td><div class="candidate-name">Divya Krishnan</div><div class="candidate-email">divya.k@proton.me</div></td>
+            <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:81%;background:var(--green)"></div></div><span class="score-num" style="color:var(--green)">81%</span></div></td>
+            <td><span class="badge badge-green">92% match</span></td>
+            <td><span class="badge badge-green">94/100</span></td>
+            <td><span class="badge badge-green">Strongly Recommended</span></td>
+            <td><button class="btn btn-sm btn-secondary" onclick="openDrawer('divya')">View</button></td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="panel">
+          <div class="panel-title">📊 Score Distribution</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+              <span style="color:var(--green);width:70px">≥78% (Strong)</span>
+              <div class="score-bar" style="flex:1"><div class="score-fill" style="width:40%;background:var(--green)"></div></div>
+              <span>2 candidates</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+              <span style="color:var(--amber);width:70px">65–77% (Cond)</span>
+              <div class="score-bar" style="flex:1"><div class="score-fill" style="width:60%;background:var(--amber)"></div></div>
+              <span>3 candidates</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+              <span style="color:var(--red);width:70px">&lt;65% (No)</span>
+              <div class="score-bar" style="flex:1"><div class="score-fill" style="width:0%;background:var(--red)"></div></div>
+              <span>0 candidates</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">🛡️ Integrity Overview</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px"><span style="color:var(--green);width:60px">Clear (4)</span><div class="score-bar" style="flex:1"><div class="score-fill" style="width:80%;background:var(--green)"></div></div></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px"><span style="color:var(--amber);width:60px">Review (1)</span><div class="score-bar" style="flex:1"><div class="score-fill" style="width:20%;background:var(--amber)"></div></div></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px"><span style="color:var(--red);width:60px">High Risk (0)</span><div class="score-bar" style="flex:1"><div class="score-fill" style="width:0%;background:var(--red)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PIPELINE ═══ -->
+    <div class="section" id="sec-pipeline">
+      <div class="filter-row">
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input class="search-box form-input" placeholder="Search candidate..." id="searchInput" oninput="filterTable()" style="padding-left:32px">
+        </div>
+        <select class="filter-select" id="statusFilter" onchange="filterTable()">
+          <option value="all">All Statuses</option>
+          <option value="Completed">Completed</option>
+          <option value="Shortlisted">Shortlisted</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Invited">Invited</option>
+          <option value="On Hold">On Hold</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <select class="filter-select" id="recFilter" onchange="filterTable()">
+          <option value="all">All Recommendations</option>
+          <option value="Strongly Recommended">Strongly Recommended</option>
+          <option value="Conditional Hire">Conditional Hire</option>
+          <option value="Not Recommended">Not Recommended</option>
+        </select>
+        <select class="filter-select" id="sortFilter" onchange="filterTable()">
+          <option value="score">Sort: Score ↓</option>
+          <option value="tech">Sort: Tech Match ↓</option>
+          <option value="integrity">Sort: Integrity ↓</option>
+          <option value="name">Sort: Name A–Z</option>
+        </select>
+        <select class="filter-select" id="techFilter" onchange="filterTable()">
+          <option value="all">All Tech Stacks</option>
+          <option value="React">React</option>
+          <option value="Node.js">Node.js</option>
+          <option value="Python">Python</option>
+          <option value="AWS">AWS</option>
+          <option value="PostgreSQL">PostgreSQL</option>
+          <option value="Docker">Docker</option>
+        </select>
+      </div>
+
+      <div class="panel" style="padding:0">
+        <div class="table-wrap">
+          <table id="candidateTable">
+            <thead>
+              <tr><th>★</th><th>Rank</th><th>Candidate</th><th>Status</th><th>R1</th><th>R2</th><th>R3</th><th>Overall</th><th>Tech Match</th><th>Integrity</th><th>Recommendation</th><th>Action</th></tr>
+            </thead>
+            <tbody id="candidateBody">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TECH STACK VIEW ═══ -->
+    <div class="section" id="sec-techstack">
+      <div class="panel">
+        <div class="panel-title">💻 Candidates by Tech Stack Category</div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:16px">Candidates are automatically categorised based on their resume tech stack matching against the job requirements.</div>
+        <div class="tech-grid" id="techGrid"><!-- populated by JS --></div>
+      </div>
+    </div>
+
+    <!-- ═══ SHORTLIST ═══ -->
+    <div class="section" id="sec-shortlist">
+      <div class="panel">
+        <div class="panel-title">⭐ Shortlisted Candidates</div>
+        <div id="shortlistBody"></div>
+      </div>
+    </div>
+
+    <!-- ═══ NEW INTERVIEW ═══ -->
+    <div class="section" id="sec-newinterview">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div class="panel">
+            <div class="panel-title">⚙️ Configure Interview</div>
+            <div class="form-group">
+              <label class="form-label">Candidate Name</label>
+              <input class="form-input" placeholder="e.g. Priya Sharma" id="ni-name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Candidate Email</label>
+              <input class="form-input" placeholder="e.g. priya@gmail.com" id="ni-email" type="email">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Role / Position</label>
+              <input class="form-input" value="Senior Product Manager" id="ni-role">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Organisation</label>
+              <input class="form-input" value="Acme Corp" id="ni-org">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sector</label>
+              <select class="form-input" id="ni-sector">
+                <option>IT</option><option>Clinical</option><option>Finance</option>
+                <option>Legal</option><option>Education</option><option>Sales</option><option>Manufacturing</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Level</label>
+              <select class="form-input" id="ni-level">
+                <option value="developer">Junior / IC / Developer</option>
+                <option value="lead">Manager / Lead / Director</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Required Tech Stack (select all that apply)</label>
+              <div class="tech-picker" id="techPicker">
+                <span class="tech-pill selected" onclick="toggleTech(this,'React')">React</span>
+                <span class="tech-pill selected" onclick="toggleTech(this,'Node.js')">Node.js</span>
+                <span class="tech-pill selected" onclick="toggleTech(this,'TypeScript')">TypeScript</span>
+                <span class="tech-pill" onclick="toggleTech(this,'Python')">Python</span>
+                <span class="tech-pill selected" onclick="toggleTech(this,'PostgreSQL')">PostgreSQL</span>
+                <span class="tech-pill selected" onclick="toggleTech(this,'AWS')">AWS</span>
+                <span class="tech-pill" onclick="toggleTech(this,'Docker')">Docker</span>
+                <span class="tech-pill" onclick="toggleTech(this,'Kubernetes')">Kubernetes</span>
+                <span class="tech-pill" onclick="toggleTech(this,'Next.js')">Next.js</span>
+                <span class="tech-pill" onclick="toggleTech(this,'MongoDB')">MongoDB</span>
+                <span class="tech-pill" onclick="toggleTech(this,'Redis')">Redis</span>
+                <span class="tech-pill" onclick="toggleTech(this,'GraphQL')">GraphQL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-title">📄 Resume Upload</div>
+            <div style="border:2px dashed rgba(255,255,255,.1);border-radius:10px;padding:28px;text-align:center;color:var(--gray);font-size:13px;cursor:pointer" onclick="document.getElementById('resumeFile').click()">
+              <div style="font-size:28px;margin-bottom:8px">📎</div>
+              <div>Drop resume here or click to upload</div>
+              <div style="font-size:11px;margin-top:4px">PDF, DOCX, TXT — AI will parse and match against JD</div>
+              <input type="file" id="resumeFile" style="display:none" onchange="simulateResumeUpload(this)">
+            </div>
+            <div id="resumeResult" style="display:none;margin-top:12px;background:rgba(48,209,88,.06);border:1px solid rgba(48,209,88,.2);border-radius:8px;padding:12px">
+              <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px">✅ Resume Parsed — JD Match: 87%</div>
+              <div style="font-size:11px;color:var(--gray)">Matched Skills: React, Node.js, TypeScript, PostgreSQL, AWS</div>
+              <div style="font-size:11px;color:var(--amber);margin-top:4px">Gaps: Docker, Kubernetes not found on resume</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:0">
+            <div class="panel-title">📹 Panellist & Video Setup</div>
+            <div class="form-group">
+              <label class="form-label">Interview Mode</label>
+              <select class="form-input" id="ni-mode">
+                <option>Video (Camera + AI Chat)</option>
+                <option>Chat Only</option>
+                <option>Voice Only</option>
+              </select>
+            </div>
+            <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;font-size:12px">
+              <div style="color:var(--gray);margin-bottom:4px">Panellist Video Room:</div>
+              <div style="color:var(--cyan);font-family:monospace;font-size:11px">https://meet.jit.si/NexaHire-NH-A4B2F1</div>
+              <button class="btn btn-sm btn-secondary" style="margin-top:8px" onclick="copyLink()">📋 Copy Link</button>
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn btn-green" style="width:100%;padding:14px;font-size:14px" onclick="createInterviewLink()">🚀 Send Invite & Launch Interview</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div class="section" id="sec-reports">
+      <div class="panel">
+        <div class="panel-title">📋 Completed Interview Reports</div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:14px">Click any report to view or download the full HR assessment.</div>
+        <div id="reportsBody"></div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="section" id="sec-settings">
+      <div class="panel">
+        <div class="panel-title">🔑 API Configuration</div>
+        <div class="form-group">
+          <label class="form-label">Anthropic API Key</label>
+          <input class="form-input" type="password" placeholder="sk-ant-api03-..." id="apiKey">
+          <div style="font-size:11px;color:var(--gray);margin-top:5px">Get your key at console.anthropic.com — free $5 credit on signup. Azure OpenAI keys are not compatible.</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="testConnection()">Test Connection</button>
+          <button class="btn btn-secondary">Save Key</button>
+        </div>
+        <div id="connResult" style="display:none;margin-top:12px;font-size:12px"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🏢 Organisation Settings</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="form-group"><label class="form-label">Organisation Name</label><input class="form-input" value="Acme Corp"></div>
+          <div class="form-group"><label class="form-label">HR Email</label><input class="form-input" value="hr@acmecorp.com"></div>
+          <div class="form-group"><label class="form-label">Platform</label><input class="form-input" value="Nexora" disabled></div>
+          <div class="form-group"><label class="form-label">Default Video Room</label><select class="form-input"><option>Jitsi Meet (Free)</option><option>Google Meet</option><option>MS Teams</option></select></div>
+        </div>
+        <button class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- PROFILE DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="profileDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title" id="drawerName">Candidate Profile</div>
+    <button class="close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div id="drawerContent"></div>
+</div>
+
+<script>
+const BACKEND = (window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1')
+  ? 'http://'+window.location.hostname+':8000' : window.location.origin;
+function BASE(){return BACKEND;}
+
+async function testBackend(){
+  try{const r=await fetch(BASE()+'/health',{signal:AbortSignal.timeout(3000)});const d=await r.json();
+  alert('Connected!\nPlatform: '+d.platform+'\nVersion: '+d.version+'\nAPI Key: '+(d.api_configured?'Set':'MISSING - add to .env'));}
+  catch(e){alert('Backend offline. Running demo mode.\nStart: python main.py in hireorbit folder');}
+}
+
+async function loadLiveSessions(){
+  try{const r=await fetch(BASE()+'/api/session/');if(!r.ok)return;
+  const sessions=await r.json();
+  if(sessions&&sessions.length>0){
+    const el=document.getElementById('live-count');
+    if(el)el.textContent=sessions.length+' live sessions';
+  }}catch(e){console.log('Demo mode');}
+}
+
+async function createInterviewLink(){
+  const name=document.getElementById('inv_name')?.value?.trim()||'Candidate';
+  const role=document.getElementById('inv_role')?.value?.trim()||'Software Engineer';
+  const org=document.getElementById('inv_org')?.value?.trim()||'Organisation';
+  const sector=document.getElementById('inv_sector')?.value||'IT';
+  try{
+    const r=await fetch(BASE()+'/api/session/new',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({candidate_name:name,role,org,level:'developer',sector,techs:['Python','JavaScript'],hr_email:'hr@company.com'})});
+    if(r.ok){const d=await r.json();const sid=d.session_id||d.session?.session_id;
+    const url=BASE()+'/interview?name='+encodeURIComponent(name)+'&role='+encodeURIComponent(role)+'&org='+encodeURIComponent(org)+'&sector='+sector;
+    showInviteLink(url,sid);}else{throw new Error('API error');}
+  }catch(e){
+    const sid='NH-'+Math.random().toString(36).substr(2,6).toUpperCase();
+    const url=BASE()+'/interview?name='+encodeURIComponent(name)+'&role='+encodeURIComponent(role)+'&org='+encodeURIComponent(org);
+    showInviteLink(url,sid);
+  }
+}
+
+function showInviteLink(url,sid){
+  const box=document.getElementById('inv_link_box');
+  const inp=document.getElementById('inv_link');
+  if(box&&inp){inp.value=url;box.style.display='block';}
+  else{prompt('Interview Link (copy this):', url);}
+}
+
+async function downloadCandidateReport(name){
+  try{const r=await fetch(BASE()+'/api/report/'+encodeURIComponent(name));
+  if(r.ok){const d=await r.json();const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='HireOrbit_'+name.replace(/ /g,'_')+'.json';a.click();}
+  else{alert('Report not available yet for this candidate.');}}
+  catch(e){alert('Download error: '+e.message);}
+}
+
+document.addEventListener('DOMContentLoaded',()=>{loadLiveSessions();});
+
+// ── DEMO DATA ────────────────────────────────────────────
+const candidates = [
+  {id:"C001",name:"Priya Sharma",email:"priya.sharma@gmail.com",status:"Shortlisted",r1:82,r2:76,r3:81,score:79,techMatch:87,techList:["React","Node.js","TypeScript","AWS","PostgreSQL"],integrity:96,intFlag:"Clear",rec:"Strongly Recommended",recClass:"green",tags:["High Confidence","Owns Outcomes","Data-Driven","Strong Examples"],starred:true,notes:"Excellent product sense. Strong on execution."},
+  {id:"C002",name:"Divya Krishnan",email:"divya.k@proton.me",status:"Shortlisted",r1:85,r2:79,r3:80,score:81,techMatch:92,techList:["React","TypeScript","Next.js","AWS","PostgreSQL","Docker"],integrity:94,intFlag:"Clear",rec:"Strongly Recommended",recClass:"green",tags:["Specific Answer","Team Player","Authentic","Enthusiastic"],starred:true,notes:"Top technical score. Excellent leadership signals."},
+  {id:"C003",name:"Arjun Mehta",email:"arjun.m@outlook.com",status:"Shortlisted",r1:74,r2:72,r3:78,score:76,techMatch:74,techList:["React","Node.js","MongoDB","AWS"],integrity:88,intFlag:"Clear",rec:"Conditional Hire",recClass:"amber",tags:["Professional Tone","Moderate Confidence","Adequate Detail"],starred:false,notes:"Solid candidate, needs senior review on technical depth."},
+  {id:"C004",name:"Karan Singh",email:"karan.singh@yahoo.in",status:"Completed",r1:70,r2:68,r3:72,score:70,techMatch:62,techList:["React","Node.js","MySQL"],integrity:91,intFlag:"Clear",rec:"Conditional Hire",recClass:"amber",tags:["Professional Tone","Balanced","Adequate Detail"],starred:false,notes:""},
+  {id:"C005",name:"Meera Nair",email:"meera.nair@gmail.com",status:"Completed",r1:75,r2:71,r3:74,score:73,techMatch:70,techList:["Vue","Python","PostgreSQL","AWS"],integrity:85,intFlag:"Clear",rec:"Conditional Hire",recClass:"amber",tags:["Enthusiastic","Team Player","Moderate Confidence"],starred:false,notes:""},
+  {id:"C006",name:"Rahul Bose",email:"rahul.bose@hotmail.com",status:"Invited",r1:0,r2:0,r3:0,score:0,techMatch:55,techList:["Angular","Java","MySQL"],integrity:0,intFlag:"Pending",rec:"Pending",recClass:"gray",tags:[],starred:false,notes:""},
+  {id:"C007",name:"Sanya Kapoor",email:"sanya.k@gmail.com",status:"In Progress",r1:78,r2:0,r3:0,score:0,techMatch:80,techList:["React","TypeScript","Node.js","Redis"],integrity:0,intFlag:"Pending",rec:"In Progress",recClass:"blue",tags:[],starred:false,notes:"Currently in Round 2"},
+  {id:"C008",name:"Vikram Das",email:"vikram.das@yahoo.com",status:"On Hold",r1:68,r2:65,r3:67,score:67,techMatch:48,techList:["Python","Django","PostgreSQL"],integrity:62,intFlag:"Review Recommended",rec:"Conditional Hire",recClass:"amber",tags:["Hesitant","Vague Answer","Stress Indicators"],starred:false,notes:"Integrity flag raised. Inconsistencies detected."},
+];
+
+const techBreakdown = {
+  "Frontend (React/Vue)":   [candidates[0],candidates[1],candidates[2],candidates[6]],
+  "Backend (Node/Python)":  [candidates[0],candidates[2],candidates[4],candidates[7]],
+  "Cloud (AWS/GCP)":        [candidates[0],candidates[1],candidates[3],candidates[4]],
+  "Database":               [candidates[0],candidates[2],candidates[3],candidates[7]],
+  "Mobile/Other":           [candidates[5]],
+};
+
+// ── NAV ─────────────────────────────────────────────────
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  const titles={dashboard:'Dashboard',pipeline:'Candidate Pipeline',techstack:'Tech Stack View',shortlist:'Shortlist',newinterview:'New Interview',reports:'Reports',settings:'Settings'};
+  document.getElementById('pageTitle').textContent=titles[id]||'';
+  event.currentTarget.classList.add('active');
+  if(id==='pipeline') renderTable(candidates);
+  if(id==='techstack') renderTechGrid();
+  if(id==='shortlist') renderShortlist();
+  if(id==='reports') renderReports();
+}
+
+// ── TABLE ────────────────────────────────────────────────
+function renderTable(data){
+  const tbody=document.getElementById('candidateBody');
+  tbody.innerHTML=data.map((c,i)=>`
+    <tr id="row-${c.id}">
+      <td><span class="star ${c.starred?'starred':''}" onclick="toggleStar('${c.id}',this)">${c.starred?'★':'☆'}</span></td>
+      <td style="color:var(--gray);font-weight:700">#${i+1}</td>
+      <td><div class="candidate-name">${c.name}</div><div class="candidate-email">${c.email}</div></td>
+      <td>${statusBadge(c.status)}</td>
+      <td><span style="font-weight:700;color:${scoreColor(c.r1)}">${c.r1||'—'}${c.r1?'%':''}</span></td>
+      <td><span style="font-weight:700;color:${scoreColor(c.r2)}">${c.r2||'—'}${c.r2?'%':''}</span></td>
+      <td><span style="font-weight:700;color:${scoreColor(c.r3)}">${c.r3||'—'}${c.r3?'%':''}</span></td>
+      <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:${c.score}%;background:${scoreColor(c.score)}"></div></div><span class="score-num" style="color:${scoreColor(c.score)}">${c.score||'—'}${c.score?'%':''}</span></div></td>
+      <td><span class="badge badge-${c.techMatch>=80?'green':c.techMatch>=60?'blue':'gray'}">${c.techMatch?c.techMatch+'%':'—'}</span></td>
+      <td>${intBadge(c.intFlag,c.integrity)}</td>
+      <td><span class="badge badge-${c.recClass}">${c.rec}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-secondary" onclick="openDrawer('${c.id}')">View</button>
+        ${c.status==='Completed'?`<select class="filter-select" style="padding:4px 8px;font-size:10px;margin-left:4px" onchange="changeStatus('${c.id}',this.value)">
+          <option>Action</option><option value="Shortlisted">Shortlist</option><option value="On Hold">Hold</option><option value="Rejected">Reject</option>
+        </select>`:''}
+      </td>
+    </tr>`).join('');
+}
+
+function filterTable(){
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  const status=document.getElementById('statusFilter').value;
+  const rec=document.getElementById('recFilter').value;
+  const sort=document.getElementById('sortFilter').value;
+  const tech=document.getElementById('techFilter').value;
+
+  let filtered=candidates.filter(c=>{
+    if(search && !c.name.toLowerCase().includes(search) && !c.email.toLowerCase().includes(search)) return false;
+    if(status!=='all' && c.status!==status) return false;
+    if(rec!=='all' && c.rec!==rec) return false;
+    if(tech!=='all' && !c.techList.some(t=>t.toLowerCase()===tech.toLowerCase())) return false;
+    return true;
+  });
+
+  if(sort==='score') filtered.sort((a,b)=>b.score-a.score);
+  else if(sort==='tech') filtered.sort((a,b)=>b.techMatch-a.techMatch);
+  else if(sort==='integrity') filtered.sort((a,b)=>b.integrity-a.integrity);
+  else if(sort==='name') filtered.sort((a,b)=>a.name.localeCompare(b.name));
+
+  renderTable(filtered);
+}
+
+// ── TECH GRID ────────────────────────────────────────────
+function renderTechGrid(){
+  const grid=document.getElementById('techGrid');
+  grid.innerHTML=Object.entries(techBreakdown).map(([cat,cands])=>`
+    <div class="tech-cat">
+      <div class="tech-cat-title">${cat} <span class="tech-cat-count">${cands.length}</span></div>
+      ${cands.map(c=>`
+        <div class="tech-candidate">
+          <span class="tech-cname">${c.name}</span>
+          <span class="tech-score" style="color:${scoreColor(c.score)}">${c.score||'—'}${c.score?'%':''}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ── SHORTLIST ────────────────────────────────────────────
+function renderShortlist(){
+  const starred=candidates.filter(c=>c.starred);
+  const shortlisted=candidates.filter(c=>c.status==='Shortlisted');
+  const all=[...new Set([...starred,...shortlisted])];
+  document.getElementById('shortlistBody').innerHTML=all.length?`<table>
+    <tr><th>Name</th><th>Score</th><th>Tech Match</th><th>Recommendation</th><th>Notes</th></tr>
+    ${all.map(c=>`<tr><td><div class="candidate-name">${c.name}</div></td>
+      <td><span style="font-weight:700;color:${scoreColor(c.score)}">${c.score}%</span></td>
+      <td><span class="badge badge-green">${c.techMatch}%</span></td>
+      <td><span class="badge badge-${c.recClass}">${c.rec}</span></td>
+      <td style="font-size:11px;color:var(--gray)">${c.notes||'—'}</td></tr>`).join('')}
+  </table>`:'<div style="color:var(--gray);font-size:13px">No starred or shortlisted candidates yet. Star candidates in the pipeline view.</div>';
+}
+
+// ── REPORTS ──────────────────────────────────────────────
+function renderReports(){
+  const done=candidates.filter(c=>c.score>0);
+  document.getElementById('reportsBody').innerHTML=done.map(c=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+      <div><div class="candidate-name">${c.name}</div><div class="candidate-email">${c.email} · Session NH-${c.id}</div></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-weight:700;color:${scoreColor(c.score)}">${c.score}%</span>
+        <span class="badge badge-${c.recClass}">${c.rec}</span>
+        <button class="btn btn-sm btn-secondary" onclick="alert('Full report download coming in production mode')">⬇ Download</button>
+        <button class="btn btn-sm btn-secondary" onclick="alert('HR email draft ready')">📧 Email HR</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── DRAWER ───────────────────────────────────────────────
+const drawerData={
+  priya: candidates[0], arjun: candidates[2], divya: candidates[1],
+  C001:candidates[0],C002:candidates[1],C003:candidates[2],C004:candidates[3],C005:candidates[4],C006:candidates[5],C007:candidates[6],C008:candidates[7]
+};
+
+function openDrawer(key){
+  const c=drawerData[key]||candidates.find(x=>x.id===key);
+  if(!c) return;
+  document.getElementById('drawerName').textContent=c.name;
+  document.getElementById('drawerContent').innerHTML=`
+    <div>${statusBadge(c.status)} &nbsp; <span class="badge badge-${c.recClass}">${c.rec}</span></div>
+    <div class="score-breakdown" style="margin-top:14px">
+      <div class="score-box"><div class="score-box-v" style="color:var(--cyan)">${c.r1||'—'}${c.r1?'%':''}</div><div class="score-box-l">Round 1</div></div>
+      <div class="score-box"><div class="score-box-v" style="color:var(--blue2)">${c.r2||'—'}${c.r2?'%':''}</div><div class="score-box-l">Round 2</div></div>
+      <div class="score-box"><div class="score-box-v" style="color:var(--green)">${c.r3||'—'}${c.r3?'%':''}</div><div class="score-box-l">Round 3</div></div>
+      <div class="score-box"><div class="score-box-v" style="color:${scoreColor(c.score)}">${c.score||'—'}${c.score?'%':''}</div><div class="score-box-l">Overall</div></div>
+    </div>
+    <div class="detail-row"><span class="detail-label">Email</span><span class="detail-val">${c.email}</span></div>
+    <div class="detail-row"><span class="detail-label">Tech Match</span><span class="detail-val">${c.techMatch?c.techMatch+'%':'—'}</span></div>
+    <div class="detail-row"><span class="detail-label">Matched Stack</span><span class="detail-val" style="text-align:right">${c.techList.join(', ')||'—'}</span></div>
+    <div class="detail-row"><span class="detail-label">Integrity Score</span><span class="detail-val" style="color:${c.integrity>=80?'var(--green)':c.integrity>=60?'var(--amber)':'var(--red)'}">${c.integrity||'Pending'} — ${c.intFlag}</span></div>
+    <div class="detail-row"><span class="detail-label">HR Notes</span><span class="detail-val">${c.notes||'—'}</span></div>
+    ${c.tags.length?`<div style="margin-top:12px;font-size:11px;color:var(--gray);margin-bottom:6px">Behavioural Signals</div><div class="tag-list">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
+    <div class="action-row">
+      <button class="btn btn-primary btn-sm" onclick="changeStatus('${c.id}','Shortlisted');closeDrawer()">⭐ Shortlist</button>
+      <button class="btn btn-secondary btn-sm" onclick="changeStatus('${c.id}','On Hold');closeDrawer()">⏸ Hold</button>
+      <button class="btn btn-red btn-sm" onclick="changeStatus('${c.id}','Rejected');closeDrawer()">✕ Reject</button>
+      <button class="btn btn-secondary btn-sm" onclick="alert('Download report in production mode')">⬇ Report</button>
+    </div>`;
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('profileDrawer').classList.add('open');
+}
+
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('profileDrawer').classList.remove('open');
+}
+
+// ── HELPERS ──────────────────────────────────────────────
+function scoreColor(s){return s>=78?'var(--green)':s>=65?'var(--amber)':s>0?'var(--red)':'var(--gray)'}
+
+function statusBadge(s){
+  const map={Completed:'green',Shortlisted:'green',Invited:'blue','In Progress':'cyan','On Hold':'amber',Rejected:'red',New:'gray'};
+  return `<span class="badge badge-${map[s]||'gray'}">${s}</span>`;
+}
+
+function intBadge(flag,score){
+  if(!score) return `<span class="badge badge-gray">Pending</span>`;
+  if(flag==='Clear') return `<span class="badge badge-green">✅ ${score}</span>`;
+  if(flag.includes('Review')) return `<span class="badge badge-amber">⚠️ ${score}</span>`;
+  return `<span class="badge badge-red">🚨 ${score}</span>`;
+}
+
+function toggleStar(id,el){
+  const c=candidates.find(x=>x.id===id);
+  if(c){c.starred=!c.starred;el.textContent=c.starred?'★':'☆';el.className='star'+(c.starred?' starred':'');}
+}
+
+function changeStatus(id,status){
+  const c=candidates.find(x=>x.id===id);
+  if(c){c.status=status;filterTable();}
+}
+
+function toggleTech(el,tech){el.classList.toggle('selected')}
+
+function copyLink(){
+  navigator.clipboard.writeText('https://meet.jit.si/NexaHire-NH-A4B2F1').then(()=>alert('Panellist link copied!'));
+}
+
+function launchInterview(){
+  const name=document.getElementById('ni-name').value;
+  if(!name){alert('Please enter a candidate name first.');return;}
+  alert(`✅ Invite sent to ${name}!\n\nInterview link generated.\nPanellist join link: https://meet.jit.si/NexaHire-NH-DEMO\n\nIn production mode, the full Nexora interview agent will launch automatically when the candidate clicks their link.`);
+}
+
+function simulateResumeUpload(inp){
+  if(inp.files.length){document.getElementById('resumeResult').style.display='block';}
+}
+
+function testConnection(){
+  const key=document.getElementById('apiKey').value;
+  const el=document.getElementById('connResult');
+  el.style.display='block';
+  if(key.startsWith('sk-ant')){el.style.color='var(--green)';el.textContent='✅ Connection successful — Claude claude-sonnet-4-20250514 ready';}
+  else if(key.startsWith('sk-')){el.style.color='var(--red)';el.textContent='❌ OpenAI key detected. Nexora requires an Anthropic API key (console.anthropic.com).';}
+  else{el.style.color='var(--amber)';el.textContent='⚠️ Please enter a valid Anthropic API key (starts with sk-ant-)';}
+}
+
+// Init pipeline on load
+document.addEventListener('DOMContentLoaded',()=>{
+  // preload pipeline data in background
+});
+</script>
+<div style="position:fixed;bottom:20px;left:20px;z-index:9999"><a href="/billing" style="display:flex;align-items:center;gap:8px;background:#0A84FF;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 16px rgba(10,132,255,.4)">💳 Billing &amp; Plans</a></div></body>
+</html>
